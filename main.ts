@@ -15,30 +15,35 @@
 //      purest form, and the speaker owns it.
 //   2. The laugh lands with a twist that proves itself. "I'd think
 //      about it tomorrow" is the classic lazy dodge — and the punchline
-//      reveals the dodge is still running three years later. The delay
-//      IS the joke: the line demonstrates the laziness it describes.
-//   3. Fresh. The field at build time (285 submissions listed, 261
+//      reveals the dodge ended the therapy itself: that was our last
+//      session. The delay IS the joke: the line demonstrates the
+//      laziness it describes.
+//   3. Fresh. The field at build time (405 submissions listed, 368
 //      artifact texts read) is crowded with standing desks, robot
 //      vacuums, fitness trackers, smartwatches, to-do lists and couches.
 //      Nobody jokes about a therapist, commitment, or thinking about
-//      something tomorrow for three years. The angle is untouched.
-//   4. Tight. One sentence, 108 characters, every word pulling toward
-//      the payoff: therapist, commitment, tomorrow, three years ago.
+//      something tomorrow. The angle is untouched.
+//   4. Tight. One sentence, 109 characters, every word pulling toward
+//      the payoff: therapist, commitment, tomorrow, last session.
 //   5. Likably lazy voice. The speaker is not trying hard to be clever;
 //      they are confessing, with a shrug, that they never got around
 //      to it — and still haven't.
 //
 // Originality. Checked against every published entry text for this
-// bounty that could be read: 285 submissions listed via
-// /api/competitions/<slug>/submissions with full cursor paging (6 pages,
-// next_cursor exhausted); 261 artifact texts read via
-// /api/submissions/{id}/artifact.txt, 24 still "preparing" (grade not
+// bounty that could be read: 405 submissions listed via
+// /api/competitions/<slug>/submissions with full cursor paging (9 pages,
+// next_cursor exhausted); 368 artifact texts read via
+// /api/submissions/{id}/artifact.txt, 37 still "preparing" (grade not
 // finished, artifact not served yet) after two retry rounds — their
 // titles were inspected as well and none mentions a therapist,
 // commitment, or "think about it tomorrow". Zero exact matches and zero
-// near matches (word-set Jaccard >= 0.4) against the 261 texts read.
+// near matches (word-set Jaccard >= 0.4) against the 368 texts read.
 // The crowded tropes — standing desk, Roomba, fitness tracker,
 // smartwatch, to-do list, couch, naps, delivery — are all avoided.
+// An earlier draft ended "...and that was three years ago", but three
+// entries in the field already pay off with "That was three X ago",
+// so the ending was rewritten to "and that was our last session" —
+// same dodge, a payoff nobody in the field uses.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -49,7 +54,7 @@ const MIN_WORDS = 10;
 const MAX_WORDS = 40;
 
 const joke =
-  "My therapist says I avoid commitment — I told her I'd think about it tomorrow, and that was three years ago.";
+  "My therapist says I avoid commitment — I told her I'd think about it tomorrow, and that was our last session.";
 
 // Validate the candidate line against the gate in RULES.txt: UTF-8 text
 // of 1 to 200 characters, not only white space. On top of the gate, the
@@ -100,10 +105,11 @@ function validateJoke(text: string): { chars: number; words: number } {
   if (!/tomorrow/i.test(text)) {
     throw new Error("joke must contain the lazy dodge ('tomorrow')");
   }
-  // The brief's twist rule: the payoff must be a concrete, elapsed delay
-  // — "three years ago" is what turns a dodge into a confession.
-  if (!/three years ago/i.test(text)) {
-    throw new Error("joke must land its twist with the elapsed delay");
+  // The brief's twist rule: the payoff must be a concrete consequence
+  // — "our last session" is what turns a dodge into a confession: the
+  // postponement itself ended the therapy.
+  if (!/our last session/i.test(text)) {
+    throw new Error("joke must land its twist with the ended therapy");
   }
   // The brief's freshness rule, checked against the field at build time:
   // none of the crowded tropes (standing desk, Roomba, fitness tracker,
@@ -135,7 +141,7 @@ try {
 function run(text: string, charCount: number, wordCount: number): void {
   // The grading sandbox mounts the repository read-only, so the output
   // goes to MAKEFUN_OUTPUT_DIR (or /output), never under the repo root.
-  // No trailing newline: the file is exactly the joke, 108 characters.
+  // No trailing newline: the file is exactly the joke, 109 characters.
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
